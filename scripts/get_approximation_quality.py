@@ -5,7 +5,7 @@ Usage:
 
 Options:
     --layers=<n>                Number of layers of the model, or number of steps of the hopping expansion/GMRES
-    --type=<name>               Model type ("HC", "HL", "restricted"), "hopping" or "GMRES"
+    --type=<name>               Model type ("HC", "HL", "restricted"), "hopping", "GMRES" or "Operator_<operator>"
     --action=<name>             Action name ("WilsonQuenched", "WilsonDynamic" or "Haar")
     --lattice_size=<str>        Lattice size string (e.g. "8c16")
     --model_action=<name>       Action the model was trained on
@@ -34,7 +34,10 @@ action = args["--action"]
 lattice_size_str = args["--lattice_size"]
 model_action = args["--model_action"]
 model_lattice_size_str = args["--model_lattice_size"]
-if model_type not in ["restricted", "HL", "HC", "hopping", "GMRES", "PolyH"]:
+if (
+    model_type not in ["restricted", "HL", "HC", "hopping", "GMRES"]
+    and not model_type.startswith("Operator_")
+):
     raise ValueError(f"Type '{model_type}' not supported!")
 mass = float(args["--mass"])
 
@@ -83,8 +86,9 @@ match model_type:
         func = lambda x, w: qcd_ml.util.solver.GMRES(
             w, x.clone(), torch.zeros_like(x), eps=1e-16, maxiter=layers
         )[0]
-    case "PolyH":
-        model = PolyH(layers, model_paths)
+    case operator_type if operator_type.startswith("Operator_"):
+        operator_name = operator_type[len("Operator_") :]
+        model = Operator(layers, model_paths, operator=operator_name)
         weights_path = f"data/weights/weights_{model_name}_m{mass:.2f}.pt"
         model.load_state_dict(torch.load(weights_path, weights_only=True))
         func = lambda x, w: model(x, w.U)

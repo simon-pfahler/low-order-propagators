@@ -1,4 +1,5 @@
 import torch
+from operators import get_operator
 from qcd_ml.base.paths import PathBuffer
 from qcd_ml.nn.pt import v_PT
 from qcd_ml.qcd.dirac import dirac_wilson
@@ -157,36 +158,25 @@ class Model_restricted(torch.nn.Module):
         return self.overall_factor * v
 
 
-class PolyH(torch.nn.Module):
-    def __init__(self, nlayers, paths):
+class Operator(torch.nn.Module):
+    def __init__(self, nlayers, paths, operator="hopping"):
         super().__init__()
         self.paths = paths
         self.nlayers = nlayers
         self.npaths = len(self.paths)
+        self.operator = operator
 
         self.weights = torch.nn.Parameter(
             torch.randn(self.nlayers + 1, dtype=torch.cdouble)
         )
 
     def forward(self, v, U):
-        pt = [PathBuffer(U, pi) for pi in self.paths]
+        op = get_operator(self.operator, U)
 
-        transported_v = torch.clone(v)
-        v = v * self.weights[0]
-        for i in range(self.nlayers):
-            v_pts = [pti.v_transport(transported_v) for pti in pt]
+        res = self.weights[0] * v
+        op_power_v = v
+        for k in range(1, self.nlayers + 1):
+            op_power_v = op(op_power_v)
+            res = res + self.weights[k] * op_power_v
 
-            curr_terms = torch.zeros_like(v)
-            for mu in range(4):
-                w_plus = generators[0] + generators[mu + 1]
-                w_minus = generators[0] - generators[mu + 1]
-                curr_terms += torch.einsum(
-                    "ij,...jc->...ic", w_plus, v_pts[2 * mu + 1]
-                )
-                curr_terms += torch.einsum(
-                    "ij,...jc->...ic", w_minus, v_pts[2 * mu + 2]
-                )
-            transported_v = self.weights[i + 1] * curr_terms
-            v = v + transported_v
-
-        return v
+        return res

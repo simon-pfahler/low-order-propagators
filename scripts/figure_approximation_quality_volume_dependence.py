@@ -40,9 +40,9 @@ for idx in range(2):
     means_restricted = []
     stds_restricted = []
     masses_restricted = []
-    means_PolyH = []
-    stds_PolyH = []
-    masses_PolyH = []
+    means_Operator = []
+    stds_Operator = []
+    masses_Operator = []
 
     # Find all masses
     masses = sorted(set(extract_mass(f) for f in os.listdir("data/Qs")))
@@ -59,13 +59,13 @@ for idx in range(2):
             means_hopping.append(torch.mean(data))
             stds_hopping.append(torch.std(data))
 
-        # PolyH
-        polyh_path = f"data/Qs/Qs_{layers}layers_{model_action}_{model_lattice_size_str}_PolyH_{action}_{lattice_size_str}_m{mass:.2f}.pt"
-        if os.path.exists(polyh_path):
-            data = torch.load(polyh_path, weights_only=True)
-            masses_PolyH.append(mass)
-            means_PolyH.append(torch.mean(data))
-            stds_PolyH.append(torch.std(data))
+        # Operator (hopping)
+        operator_path = f"data/Qs/Qs_{layers}layers_{model_action}_{model_lattice_size_str}_Operator_hopping_{action}_{lattice_size_str}_m{mass:.2f}.pt"
+        if os.path.exists(operator_path):
+            data = torch.load(operator_path, weights_only=True)
+            masses_Operator.append(mass)
+            means_Operator.append(torch.mean(data))
+            stds_Operator.append(torch.std(data))
 
         # HC model
         hc_path = f"data/Qs/Qs_{layers}layers_{model_action}_{model_lattice_size_str}_HC_{action}_{lattice_size_str}_m{mass:.2f}.pt"
@@ -96,9 +96,9 @@ for idx in range(2):
         label="Hopping expansion",
     )
     ax[idx].errorbar(
-        masses_PolyH,
-        means_PolyH,
-        yerr=stds_PolyH,
+        masses_Operator,
+        means_Operator,
+        yerr=stds_Operator,
         linestyle="none",
         color="#ee3377",
         capsize=5,
@@ -145,8 +145,8 @@ for idx in range(2):
     ax[idx].grid(True, which="both", linestyle="--", alpha=0.5)
 
     ax[idx].set_ylim(
-        min(means_HC + means_restricted + means_hopping + means_PolyH) / 1.3,
-        1.3 * max(means_HC + means_restricted + means_PolyH),
+        min(means_HC + means_restricted + means_hopping + means_Operator) / 1.3,
+        1.3 * max(means_HC + means_restricted + means_Operator),
     )
 
 os.makedirs("plots/Qs/", exist_ok=True)

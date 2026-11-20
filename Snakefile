@@ -43,7 +43,7 @@ rule Qs_main:
         expand(
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m{mass}.pt",
             layers=[1,4],
-            type=["HC", "restricted", "PolyH"],
+            type=["HC", "restricted", "Operator_hopping"],
             mass=MASSES,
         ),
     output:
@@ -66,12 +66,12 @@ rule Qs_vs_layers:
         expand(
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m1.40.pt",
             layers=[1,2,3,4,6],
-            type=["HC", "restricted", "PolyH"],
+            type=["HC", "restricted", "Operator_hopping"],
         ),
         expand(
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m-3.00.pt",
             layers=[1,2,3,4,6,8,12,16],
-            type=["HC", "restricted", "PolyH"],
+            type=["HC", "restricted", "Operator_hopping"],
         ),
     output:
         "plots/Qs/Qs_vs_layers.pdf",
@@ -127,7 +127,7 @@ rule Qs_action_dependence:
         expand(
             "data/Qs/Qs_4layers_{model_action}_8c16_{type}_{action}_8c16_m{mass}.pt",
             model_action=["WilsonQuenched", "WilsonDynamic", "Haar"],
-            type=["HC", "restricted", "PolyH"],
+            type=["HC", "restricted", "Operator_hopping"],
             action=["WilsonQuenched", "WilsonDynamic", "Haar"],
             mass=MASSES,
         ),
@@ -146,7 +146,7 @@ rule Qs_volume_dependence:
         ),
         expand(
             "data/Qs/Qs_4layers_WilsonQuenched_8c16_{type}_WilsonQuenched_{vol}_m{mass}.pt",
-            type=["HC", "restricted", "PolyH"],
+            type=["HC", "restricted", "Operator_hopping"],
             vol=["8c16", "16c32"],
             mass=MASSES,
         ),
@@ -186,13 +186,13 @@ rule convergence_rate:
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m{mass}.pt",
             layers=[1,2,3,4,6,8,12,16],
             mass=SMALL_MASSES,
-            type=["HC", "restricted", "PolyH"],
+            type=["HC", "restricted", "Operator_hopping"],
         ),
         expand(
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m{mass}.pt",
             layers=[1,2,3,4,6],
             mass=LARGE_MASSES,
-            type=["HC", "restricted", "PolyH"],
+            type=["HC", "restricted", "Operator_hopping"],
         ),
     output:
         "plots/convergence/convergence_rate.pdf",
@@ -226,9 +226,18 @@ rule train:
         "data/weights/weights_{layers}layers_{action}_{lattice_size}_{model_type}_m{mass}.pt",
         "data/histories/history_{layers}layers_{action}_{lattice_size}_{model_type}_m{mass}.txt",
     wildcard_constraints:
-        model_type="HC|HL|restricted|PolyH",
+        model_type="HC|HL|restricted",
     shell:
         "python scripts/train.py --layers={wildcards.layers} --model_type={wildcards.model_type} --action={wildcards.action} --lattice_size={wildcards.lattice_size} --mass={wildcards.mass}"
+
+rule linear_regression:
+    threads: 8
+    resources:
+        cores = 8
+    output:
+        "data/weights/weights_{layers}layers_{action}_{lattice_size}_Operator_hopping_m{mass}.pt",
+    shell:
+        "python scripts/linear_regression.py --operator=hopping --order={wildcards.layers} --action={wildcards.action} --lattice_size={wildcards.lattice_size} --mass={wildcards.mass}"
 
 rule train_seeded:
     threads: 8
@@ -251,7 +260,7 @@ rule get_Qs_model:
     output:
         "data/Qs/Qs_{layers}layers_{model_action}_{model_lattice_size}_{type}_{action}_{lattice_size}_m{mass}.pt",
     wildcard_constraints:
-        type="HC|HL|restricted|PolyH",
+        type="HC|HL|restricted|Operator_hopping",
     shell:
         "python scripts/get_approximation_quality.py --layers={wildcards.layers} --type={wildcards.type} --action={wildcards.action} --lattice_size={wildcards.lattice_size} --model_action={wildcards.model_action} --model_lattice_size={wildcards.model_lattice_size} --mass={wildcards.mass}"
 

@@ -31,7 +31,12 @@ layers = int(args["--layers"])
 model_type = args["--model_type"]
 action = args["--action"]
 lattice_size_str = args["--lattice_size"]
-if model_type not in ["restricted", "HL", "HC", "PolyH"]:
+if model_type.startswith("Operator_"):
+    raise ValueError(
+        "Operator models are not trained with gradient descent. "
+        "Use scripts/linear_regression.py to compute the optimal polynomial coefficients!"
+    )
+if model_type not in ["restricted", "HL", "HC"]:
     raise ValueError(f"Model type '{model_type}' not supported!")
 mass = float(args["--mass"])
 training_steps = int(args["--training-steps"])
@@ -85,16 +90,6 @@ match model_type:
                     model.weights[wi].data[2 * mu + 1, :, mu + 1] += kappa
                     model.weights[wi].data[2 * mu + 2, :, 0] += kappa
                     model.weights[wi].data[2 * mu + 2, :, mu + 1] += -kappa
-    case "PolyH":
-        model = PolyH(layers, model_paths)
-        for p in model.parameters():
-            p.data *= 1e-4
-        if mass > -0.5:
-            kappa = 1 / (2 * mass + 8)
-            model.weights.data += kappa
-            model.weights.data[0] += kappa
-        else:
-            model.weights.data[0] += 1
     case _:
         model = Model_HL(layers, model_paths)
         for p in model.parameters():

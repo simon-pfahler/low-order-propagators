@@ -25,6 +25,12 @@ The script `scripts/train.py` trains a model.
 You should provide the number of layers (`--layers`), model type (`--model_type`), action (`--action`), lattice size (`--lattice_size`) and mass (`--mass`).
 To train seeded model (e.g., to obtain formulas with error bars), provide an integer seed via the `--seed` argument.
 
+### Optimal Polynomials
+The script `scripts/linear_regression.py` computes the optimal polynomial of an operator (see `scripts/operators.py`) via linear regression instead of gradient descent.
+You should provide the operator name (`--operator`, e.g. `hopping`), the polynomial order (`--order`), action (`--action`), lattice size (`--lattice_size`) and mass (`--mass`).
+It minimizes `sum_{U,v} ||p(H) W v - v||^2` over the training configurations `U` and random sample vectors `v`, and saves the optimal coefficients as an Operator weights file (named `Operator_<operator>`, e.g. `Operator_hopping`).
+The number of sample vectors per configuration can be set via `--n_samples`, and a seed via `--seed`.
+
 ### Approximation Quality
 The script `scripts/get_approximation_quality.py` calculates the approximation quality of a model, the hopping expansion, or GMRES.
 You should provide the number of layers (`--layers`), type (`--type`), action (`--action`), lattice size (`--lattice_size`), action and lattice size trained on (`--model_action`, `--model_lattice_size`) and mass (`--mass`).
