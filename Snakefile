@@ -5,7 +5,6 @@ MASSES = ["-9.00"] + [f"{m:.2f}" for m in np.arange(-5, 2.2, 0.2)]
 SMALL_MASSES = [f"{m:.2f}" for m in np.arange(-5, -0.4, 0.2)]
 LARGE_MASSES = ["-9.00"] + [f"{m:.2f}" for m in np.arange(-0.4, 2.2, 0.2)]
 SEEDED_MASSES = [f"{m:.2f}" for m in range(-5,3)]
-SEEDED_MASSES = MASSES
 # <<< Parameters
 
 # >>> Global wildcard constraints
@@ -38,13 +37,13 @@ rule Qs_main:
         expand(
             "data/Qs/Qs_{layers}layers_{type}_WilsonQuenched_16c32_m{mass}.pt",
             layers=[1,4],
-            type=["hopping", "GMRES"],
+            type=["hopping"],
             mass=MASSES,
         ),
         expand(
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m{mass}.pt",
             layers=[1,4],
-            type=["HC", "restricted"],
+            type=["HC", "restricted", "PolyH"],
             mass=MASSES,
         ),
     output:
@@ -57,22 +56,22 @@ rule Qs_vs_layers:
         expand(
             "data/Qs/Qs_{layers}layers_{type}_WilsonQuenched_16c32_m1.40.pt",
             layers=[1,2,3,4,6],
-            type=["hopping", "GMRES"],
+            type=["hopping"],
         ),
         expand(
             "data/Qs/Qs_{layers}layers_{type}_WilsonQuenched_16c32_m-3.00.pt",
             layers=[1,2,3,4,6,8,12,16],
-            type=["hopping", "GMRES"],
+            type=["hopping"],
         ),
         expand(
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m1.40.pt",
             layers=[1,2,3,4,6],
-            type=["HC", "restricted"],
+            type=["HC", "restricted", "PolyH"],
         ),
         expand(
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m-3.00.pt",
             layers=[1,2,3,4,6,8,12,16],
-            type=["HC", "restricted"],
+            type=["HC", "restricted", "PolyH"],
         ),
     output:
         "plots/Qs/Qs_vs_layers.pdf",
@@ -121,14 +120,14 @@ rule Qs_action_dependence:
     input:
         expand(
             "data/Qs/Qs_4layers_{type}_{action}_8c16_m{mass}.pt",
-            type=["hopping", "GMRES"],
+            type=["hopping"],
             action=["WilsonQuenched", "WilsonDynamic", "Haar"],
             mass=MASSES,
         ),
         expand(
             "data/Qs/Qs_4layers_{model_action}_8c16_{type}_{action}_8c16_m{mass}.pt",
             model_action=["WilsonQuenched", "WilsonDynamic", "Haar"],
-            type=["HC", "restricted"],
+            type=["HC", "restricted", "PolyH"],
             action=["WilsonQuenched", "WilsonDynamic", "Haar"],
             mass=MASSES,
         ),
@@ -141,13 +140,13 @@ rule Qs_volume_dependence:
     input:
         expand(
             "data/Qs/Qs_4layers_{type}_WilsonQuenched_{vol}_m{mass}.pt",
-            type=["hopping", "GMRES"],
+            type=["hopping"],
             vol=["8c16", "16c32"],
             mass=MASSES,
         ),
         expand(
             "data/Qs/Qs_4layers_WilsonQuenched_8c16_{type}_WilsonQuenched_{vol}_m{mass}.pt",
-            type=["HC", "restricted"],
+            type=["HC", "restricted", "PolyH"],
             vol=["8c16", "16c32"],
             mass=MASSES,
         ),
@@ -175,25 +174,25 @@ rule convergence_rate:
             "data/Qs/Qs_{layers}layers_{type}_WilsonQuenched_16c32_m{mass}.pt",
             layers=[1,2,3,4,6,8,12,16],
             mass=SMALL_MASSES,
-            type=["hopping", "GMRES"],
+            type=["hopping"],
         ),
         expand(
             "data/Qs/Qs_{layers}layers_{type}_WilsonQuenched_16c32_m{mass}.pt",
             layers=[1,2,3,4,6],
             mass=LARGE_MASSES,
-            type=["hopping", "GMRES"],
+            type=["hopping"],
         ),
         expand(
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m{mass}.pt",
             layers=[1,2,3,4,6,8,12,16],
             mass=SMALL_MASSES,
-            type=["HC", "restricted"],
+            type=["HC", "restricted", "PolyH"],
         ),
         expand(
             "data/Qs/Qs_{layers}layers_WilsonQuenched_8c16_{type}_WilsonQuenched_16c32_m{mass}.pt",
             layers=[1,2,3,4,6],
             mass=LARGE_MASSES,
-            type=["HC", "restricted"],
+            type=["HC", "restricted", "PolyH"],
         ),
     output:
         "plots/convergence/convergence_rate.pdf",
@@ -203,14 +202,9 @@ rule convergence_rate:
 rule coefficients_vs_layers:
     input:
         expand(
-            "data/coefficients/seeded_coefficients_{layers}layers_WilsonQuenched_8c16_restricted_m{mass}_seed{seed}.pt",
+            "data/coefficients/seeded_coefficients_{layers}layers_WilsonQuenched_8c16_{type}_m{mass}_seed{seed}.pt",
             layers=[1,2,3,4,6,8,12,16],
-            mass=SEEDED_MASSES,
-            seed=range(5),
-        ),
-        expand(
-            "data/coefficients/seeded_coefficients_{layers}layers_WilsonQuenched_8c16_HC_m{mass}_seed{seed}.pt",
-            layers=[1,2,3,4,6,8,12,16],
+            type=["HC", "restricted"],
             mass=SEEDED_MASSES,
             seed=range(5),
         ),
@@ -232,7 +226,7 @@ rule train:
         "data/weights/weights_{layers}layers_{action}_{lattice_size}_{model_type}_m{mass}.pt",
         "data/histories/history_{layers}layers_{action}_{lattice_size}_{model_type}_m{mass}.txt",
     wildcard_constraints:
-        model_type="HC|HL|restricted",
+        model_type="HC|HL|restricted|PolyH",
     shell:
         "python scripts/train.py --layers={wildcards.layers} --model_type={wildcards.model_type} --action={wildcards.action} --lattice_size={wildcards.lattice_size} --mass={wildcards.mass}"
 
@@ -257,7 +251,7 @@ rule get_Qs_model:
     output:
         "data/Qs/Qs_{layers}layers_{model_action}_{model_lattice_size}_{type}_{action}_{lattice_size}_m{mass}.pt",
     wildcard_constraints:
-        type="HC|HL|restricted",
+        type="HC|HL|restricted|PolyH",
     shell:
         "python scripts/get_approximation_quality.py --layers={wildcards.layers} --type={wildcards.type} --action={wildcards.action} --lattice_size={wildcards.lattice_size} --model_action={wildcards.model_action} --model_lattice_size={wildcards.model_lattice_size} --mass={wildcards.mass}"
 
