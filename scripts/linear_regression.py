@@ -136,12 +136,6 @@ coeffs, mean_loss, scale = optimal_polynomial_coefficients(
     operator_name, order, action, lattice_size_str, mass, n_samples, seed
 )
 
-print(f"Spectral scale used for the fit: {scale:.4f}")
-print(f"Optimal coefficients c_k of p(H) = sum_k c_k H^k:")
-for k, c in enumerate(coeffs):
-    print(f"  c_{k} = {c.item():.10e}")
-print(f"Mean training loss ||p(H) W v - v||^2 per sample: {mean_loss:.6e}")
-
 # Determine output path
 if output is None:
     model_name = (
