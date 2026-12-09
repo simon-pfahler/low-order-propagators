@@ -41,7 +41,7 @@ def get_reference_curve(order, prefactor):
     return mass_range, line_values
 
 
-plt.style.use("./scripts/iclr2027.mplstyle")
+plt.style.use("./scripts/customstyle.mplstyle")
 
 sys.path.insert(0, "scripts")
 

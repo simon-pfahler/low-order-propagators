@@ -20,7 +20,7 @@ import torch
 from docopt import docopt
 from utility import canonicalize_path, generator_mapping, get_path_length
 
-plt.style.use("./scripts/iclr2027.mplstyle")
+plt.style.use("./scripts/customstyle.mplstyle")
 
 sys.path.insert(0, "scripts")
 

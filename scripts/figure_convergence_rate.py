@@ -49,7 +49,7 @@ def fit_convergence_factor(layers, means, sigmas):
     return b, b_err
 
 
-plt.style.use("./scripts/iclr2027.mplstyle")
+plt.style.use("./scripts/customstyle.mplstyle")
 
 action = "WilsonQuenched"
 lattice_size_str = "16c32"

@@ -15,7 +15,7 @@ def extract_mass(filename):
     return mass
 
 
-plt.style.use("scripts/iclr2027.mplstyle")
+plt.style.use("scripts/customstyle.mplstyle")
 
 # Parse docopt arguments
 layers = 4

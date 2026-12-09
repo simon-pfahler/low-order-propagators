@@ -1,7 +1,7 @@
 """Plot training history for comparison between HC and HL models.
 
 Usage:
-    plot_history_comparsion.py --layers=<n> --action=<name> --lattice_size=<str> --mass=<m>
+    plot_history_comparison.py --layers=<n> --action=<name> --lattice_size=<str> --mass=<m>
 
 Options:
     --layers=<n>            Number of layers
@@ -45,7 +45,7 @@ def parse_history_file(filepath):
     )
 
 
-plt.style.use("./scripts/iclr2027.mplstyle")
+plt.style.use("./scripts/customstyle.mplstyle")
 
 sys.path.insert(0, "scripts")
 

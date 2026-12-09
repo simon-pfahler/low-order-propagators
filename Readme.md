@@ -1,5 +1,23 @@
 # Learning Low-Order Approximations of the Quark Propagator in Lattice QCD
 
+## Setup
+The scripts require Python with the following packages:
+- `torch`
+- `qcd_ml`
+- `numpy`
+- `scipy`
+- `matplotlib`
+- `docopt`
+- `iminuit` (only for the rational function fits)
+- `snakemake` (to run the workflow)
+
+The figure scripts use the style file `scripts/customstyle.mplstyle`, which sets `text.usetex : True`, so a working LaTeX installation is needed as well.
+
+All scripts must be run from the repository root, since they use relative paths (e.g. `scripts/...`, `configs/...`, `data/...`).
+
+The gauge configurations are stored in `configs/<action>/<lattice_size>/<config>.pt`.
+Which configurations are used for training and which for testing is set per action and lattice size in `parameters.json` (`train_configs` and `test_configs`).
+
 ## Figures
 Figures from the paper can be obtained with the `scripts/figure_*.py` scripts.
 Running `snakemake` creates all plots and the data needed for them. Be aware that this takes significant time and computational resources.
@@ -32,9 +50,15 @@ It minimizes `sum_{U,v} ||p(H) W v - v||^2` over the training configurations `U`
 The number of sample vectors per configuration can be set via `--n_samples`, and a seed via `--seed`.
 
 ### Approximation Quality
-The script `scripts/get_approximation_quality.py` calculates the approximation quality of a model, the hopping expansion, or GMRES.
+The script `scripts/get_approximation_quality.py` calculates the approximation quality of a model, an optimal polynomial, the hopping expansion, or GMRES.
 You should provide the number of layers (`--layers`), type (`--type`), action (`--action`), lattice size (`--lattice_size`), action and lattice size trained on (`--model_action`, `--model_lattice_size`) and mass (`--mass`).
+The type can be a model type (`HC`, `HL`, `restricted`), an optimal polynomial (`Operator_<operator>`, e.g. `Operator_hopping`, see [Optimal Polynomials](#optimal-polynomials)), `hopping` or `GMRES`.
+For model types and optimal polynomials, the number of layers is the number of model layers or the polynomial order, and `--model_action` and `--model_lattice_size` are required.
+For `hopping` and `GMRES`, it is the number of steps, and `--model_action` and `--model_lattice_size` are omitted.
 
 ### Approximation Coefficients
 The script `scripts/get_coefficients.py` extracts the coefficients of a model or the hopping expansion.
 You should provide the number of layers (`--layers`), type (`--type`), mass (`--mass`), and if extracting model coefficients, the action (`--action`) and lattice size (`--lattice_size`).
+
+## License
+This project is licensed under the MIT License, see [LICENSE](LICENSE).

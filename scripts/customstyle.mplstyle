@@ -1,15 +1,14 @@
-# ICLR 2027 / NeurIPS-style matplotlib style
-# Based on ICLR 2027 formatting guidelines (variant of NeurIPS format)
+# Custom matplotlib style for the paper figures
 
 # Figure dimensions
-# ICLR text area: 5.5 inches wide x 9 inches tall
+# Text area: 5.5 inches wide x 9 inches tall
 # For single column figures, use width that fits well
 figure.figsize : 3.5, 2.5
 figure.dpi : 300
 figure.facecolor : white
 
 # Font settings
-# ICLR prefers Times New Roman, 10pt type
+# Times New Roman, 10pt type
 font.family : serif
 font.serif : Times New Roman, Times
 font.size : 10

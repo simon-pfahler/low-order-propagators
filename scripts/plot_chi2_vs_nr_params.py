@@ -20,7 +20,7 @@ import subprocess
 import matplotlib.pyplot as plt
 from docopt import docopt
 
-plt.style.use("scripts/iclr2027.mplstyle")
+plt.style.use("scripts/customstyle.mplstyle")
 
 args = docopt(__doc__)
 layers = int(args["--layers"])

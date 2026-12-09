@@ -34,7 +34,7 @@ def parse_history_file(filepath):
     )
 
 
-plt.style.use("./scripts/iclr2027.mplstyle")
+plt.style.use("./scripts/customstyle.mplstyle")
 
 sys.path.insert(0, "scripts")
 

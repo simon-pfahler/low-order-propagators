@@ -17,7 +17,7 @@ def extract_layers(filename):
     return layers
 
 
-plt.style.use("./scripts/iclr2027.mplstyle")
+plt.style.use("./scripts/customstyle.mplstyle")
 
 masses = [1.4, -3]
 action = "WilsonQuenched"
