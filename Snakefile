@@ -216,6 +216,20 @@ rule coefficients_vs_layers:
         "plots/coefficients/coefficients_vs_layers_appendix_path{path}_g{gamma_index}.pdf",
     shell:
         "python scripts/figure_coefficient_vs_layers_appendix.py --path='{wildcards.path}' --gamma_index={wildcards.gamma_index}"
+
+rule coefficient_mass_dependence_appendix:
+    input:
+        "plots/mass_dependence/coefficient_mass_dependence_pathlength0.pdf",
+        "plots/mass_dependence/coefficient_mass_dependence_pathlength1.pdf",
+        "plots/mass_dependence/coefficient_mass_dependence_pathlength2.pdf",
+
+rule coefficients_vs_layers_appendix:
+    input:
+        "plots/coefficients/coefficients_vs_layers_appendix_path[]_g0.pdf",
+        "plots/coefficients/coefficients_vs_layers_appendix_path[(0, 1)]_g0.pdf",
+        "plots/coefficients/coefficients_vs_layers_appendix_path[(0, 1)]_g1.pdf",
+        "plots/coefficients/coefficients_vs_layers_appendix_path[(0, 1), (1, 1), (0, -1)]_g0.pdf",
+        "plots/coefficients/coefficients_vs_layers_appendix_path[(0, 3)]_g0.pdf",
 # <<< Rules to create figures
 
 rule train:

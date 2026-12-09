@@ -30,9 +30,16 @@ snakemake coefficients_vs_layers_main
 snakemake history_comparison
 snakemake Qs_action_dependence
 snakemake Qs_volume_dependence
-snakemake coefficient_mass_dependence_pathlength
+snakemake coefficient_mass_dependence_appendix
 snakemake convergence_rate
-snakemake coefficients_vs_layers
+snakemake coefficients_vs_layers_appendix
+```
+
+The rules `coefficient_mass_dependence_appendix` and `coefficients_vs_layers_appendix` create all appendix plots of that kind.
+A single one of these plots can be created by requesting its file, e.g.
+```
+snakemake plots/mass_dependence/coefficient_mass_dependence_pathlength0.pdf
+snakemake "plots/coefficients/coefficients_vs_layers_appendix_path[(0, 1)]_g0.pdf"
 ```
 
 More plots can be generated via the `scripts/plot*.py` scripts. Their use is documented in docstrings in each file.
